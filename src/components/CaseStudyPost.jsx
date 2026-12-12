@@ -13,7 +13,7 @@ const CaseStudyPost = ({ onBack }) => {
       id: 'concept',
       title: '01. The Architectural Goal',
       content: 'The objective was to transform a set of fragmented digital sites into a unified Multi-Stage Digital Gateway. By consolidating branding and navigation into a single entry point, the portal serves as a premium showcase for both technical infrastructure (Homelab) and professional portfolio (Knowledge Base, Music).',
-      image: '/docscreens/howtomake/01_initial_splash_screen.png',
+      image: '/docscreens/howtomake/01_initial_splash_screen.webp',
       caption: 'Initial Concept: Establishing the core two-stage splash logic and cinematic branding.',
       icon: <Layout className="text-azure-light" size={20} />
     },
@@ -21,7 +21,7 @@ const CaseStudyPost = ({ onBack }) => {
       id: 'evolution',
       title: '02. Sprint Evolution: Splash Hub',
       content: 'Using AI-driven prompts, we generated a React-based Hub with persistent stage logic. This ensures returning users can bypass the intro branding while maintaining high-fidelity transitions for first-time visitors.',
-      image: '/docscreens/howtomake/02_splash_evolution.png',
+      image: '/docscreens/howtomake/02_splash_evolution.webp',
       caption: 'Stage 2 Transition: Refining the selection tiles and ecosystem navigation.',
       icon: <Zap className="text-amberGold" size={20} />
     },
@@ -29,7 +29,7 @@ const CaseStudyPost = ({ onBack }) => {
       id: 'dashboard',
       title: '03. Dashboard & Active Intel',
       content: 'Real-time architectural showcase of a production-grade homelab dashboard. We implemented 3D Tilt Perspective and haptic server nodes that react tactilely to cursor and touch events.',
-      image: '/docscreens/howtomake/03_dashboard_unveiled.png',
+      image: '/docscreens/howtomake/03_dashboard_unveiled.webp',
       caption: 'Infrastructure Viz: Deploying the live homelab dashboard with high-atmosphere orbs.',
       icon: <Code className="text-emerald-400" size={20} />
     },
@@ -37,7 +37,7 @@ const CaseStudyPost = ({ onBack }) => {
       id: 'branding',
       title: '04. Branding & Legibility Sync',
       content: 'Consistent branding is key. We unified the identity "Khurram Nazir | IT Professional and Creative Technologist" across all entries, upscaling fonts (12-14px) and boosting contrast for maximum accessibility.',
-      image: '/docscreens/howtomake/04_branding_sync.png',
+      image: '/docscreens/howtomake/04_branding_sync.webp',
       caption: 'Identity Sync: Final verification of the horizontal signature gradient.',
       icon: <CheckCircle className="text-azure-light" size={20} />
     },
@@ -45,7 +45,7 @@ const CaseStudyPost = ({ onBack }) => {
       id: 'optimization',
       title: '05. Mobile Performance & Capture',
       content: 'The "Gemini Capture Protocol" addressed Android system-level transparency issues. By demoting the noise overlay to z-50 and capping blurs at 20px, we achieved a capture-safe, high-performance UI on the Pixel 4a 5G.',
-      image: '/docscreens/howtomake/05_legibility_audit.png',
+      image: '/docscreens/howtomake/05_legibility_audit.webp',
       caption: 'Mobile Verification: Ensuring the HUD is legible and performant on 6-inch screens.',
       icon: <Smartphone className="text-pink-500" size={20} />
     }

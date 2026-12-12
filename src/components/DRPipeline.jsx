@@ -5,7 +5,7 @@ import RationaleSection from './RationaleSection';
 import Reveal from './Reveal';
 import { ShieldCheck, CloudLightning, Database, AlertOctagon, CheckCircle2, Play, RefreshCw } from 'lucide-react';
 import { WindowsLogo, DropboxLogo } from './BrandLogos';
-import { triggerDr, useSimEvent, SIM_EVENTS } from '../lib/simBus';
+import { triggerDr, useSimEvent, SIM_EVENTS, usePrefersReducedMotion } from '../lib/simBus';
 import { LAST_REAL_DRILL, PBS_NOTE } from '../data/dr';
 
 const VeeamLogo = ({ className }) => (
@@ -16,6 +16,7 @@ const VeeamLogo = ({ className }) => (
 );
 
 const DRPipeline = () => {
+  const reducedMotion = usePrefersReducedMotion();
   const [drillActive, setDrillActive] = useState(false);
   const [drillStep, setDrillStep] = useState(0); // 0: Idle, 1: Outage, 2: Recovering, 3: Verifying, 4: Restored
   const [progress, setProgress] = useState(0);
@@ -214,7 +215,7 @@ const DRPipeline = () => {
               </defs>
               
               {/* Dynamic pulses running backwards or forwards based on failover status */}
-              {drillStep === 0 && (
+              {!reducedMotion && drillStep === 0 && (
                 <>
                   <circle r="4" fill="#60a5fa">
                     <animateMotion path="M 120 100 L 680 100" dur="4s" repeatCount="indefinite" />
@@ -224,12 +225,12 @@ const DRPipeline = () => {
                   </circle>
                 </>
               )}
-              {drillStep === 1 && (
+              {!reducedMotion && drillStep === 1 && (
                 <circle r="5" fill="#ef4444" className="animate-ping">
                   <animateMotion path="M 120 100 L 680 100" dur="1.5s" repeatCount="indefinite" />
                 </circle>
               )}
-              {(drillStep === 2 || drillStep === 3) && (
+              {!reducedMotion && (drillStep === 2 || drillStep === 3) && (
                 <>
                   {/* Restoring: Data flows backward from Backup to Source */}
                   <circle r="5" fill="#f59e0b">
@@ -240,7 +241,7 @@ const DRPipeline = () => {
                   </circle>
                 </>
               )}
-              {drillStep === 4 && (
+              {!reducedMotion && drillStep === 4 && (
                 <>
                   {/* Recovered: Double time active speed sync pulses */}
                   <circle r="4.5" fill="#10b981">

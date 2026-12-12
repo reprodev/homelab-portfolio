@@ -7,13 +7,14 @@ import Badge from './Badge';
 import RationaleSection from './RationaleSection';
 import { ShieldCheck, ShieldAlert, Terminal, Key, RefreshCw } from 'lucide-react';
 import { CloudflareLogo, TailscaleLogo } from './BrandLogos';
-import { triggerDdos, useSimEvent, SIM_EVENTS } from '../lib/simBus';
+import { triggerDdos, useSimEvent, SIM_EVENTS, usePrefersReducedMotion } from '../lib/simBus';
 import useIsMobile from '../hooks/useIsMobile';
 import useInViewPause from '../hooks/useInViewPause';
 
 // HMR Cache Bust: 1
 const NetworkLayer = () => {
   const isMobile = useIsMobile(768);
+  const reducedMotion = usePrefersReducedMotion();
   const [viewRef, inView] = useInViewPause('150px'); // pause log generator off-screen
   const [ddosActive, setDdosActive] = useState(false);
   const [vpnActive, setVpnActive] = useState(false);
@@ -229,7 +230,7 @@ const NetworkLayer = () => {
               d="M 770 40 L 770 140 M 640 140 L 900 140 M 640 140 L 640 260 M 900 140 L 900 260" />
 
             {/* Dynamic Pulses based on Simulator States */}
-            {ddosActive ? (
+            {!reducedMotion && (ddosActive ? (
               <>
                 {/* Intense Red Attack Pulses from CF Edge to Ingress Nodes */}
                 <circle r="4" fill="#ef4444" className="filter blur-[1px]">
@@ -257,10 +258,10 @@ const NetworkLayer = () => {
                   </animateMotion>
                 </circle>
               </>
-            )}
+            ))}
 
             {/* VPN authorized connection pulses */}
-            {vpnActive && (
+            {!reducedMotion && vpnActive && (
               <>
                 <circle r="3" fill="#10b981" className="shadow-[0_0_8px_#10b981]">
                   <animateMotion dur="1.5s" repeatCount="indefinite">
@@ -276,16 +277,20 @@ const NetworkLayer = () => {
             )}
 
             {/* Core server output pulses */}
-            <circle r="1.5" fill="white" className="opacity-80">
-              <animateMotion dur="3s" repeatCount="indefinite" begin="2s">
-                <mpath href="#tr-core-a" />
-              </animateMotion>
-            </circle>
-            <circle r="1.5" fill="white" className="opacity-80">
-              <animateMotion dur="3.2s" repeatCount="indefinite" begin="2.5s">
-                <mpath href="#tr-core-03" />
-              </animateMotion>
-            </circle>
+            {!reducedMotion && (
+              <>
+                <circle r="1.5" fill="white" className="opacity-80">
+                  <animateMotion dur="3s" repeatCount="indefinite" begin="2s">
+                    <mpath href="#tr-core-a" />
+                  </animateMotion>
+                </circle>
+                <circle r="1.5" fill="white" className="opacity-80">
+                  <animateMotion dur="3.2s" repeatCount="indefinite" begin="2.5s">
+                    <mpath href="#tr-core-03" />
+                  </animateMotion>
+                </circle>
+              </>
+            )}
 
             <circle cx="230" cy="140" r="2.5" fill="#3b82f6" />
             <circle cx="770" cy="140" r="2.5" fill="#10b981" fillOpacity={vpnActive ? 1 : 0.5} />
