@@ -281,7 +281,7 @@ const LogicalLayer = () => {
         <Card title={
           <div className="flex items-center gap-3">
             <KubernetesLogo className="w-5 h-5 text-[#326CE5]" />
-            <span>K3s Cluster Sandbox</span>
+            <span>K3s Autoscaler Sim</span>
           </div>
         } glowColor="rgba(50, 108, 229, 0.15)">
           <K3sAutoscalerSandbox />
@@ -366,7 +366,7 @@ const NodeDetailPanel = ({ node }) => {
       case 'pi4':
         return [
           "[SYSTEM] Initializing pibuster4 Bare-metal ARM Host...",
-          "[SYSTEM] CPU: 4-Core ARM Cortex-A72 @ 1.5GHz... OK",
+          "[SYSTEM] CPU: 4-Core ARM Cortex-A72 @ 1.8GHz... OK",
           "[SYSTEM] Addressable RAM: 4GB LPDDR4... OK",
           "[NET] Checking Cloudflared high-availability tunnels...",
           "[NET] Connection: active [pibuster4 -> lhr-edge-01, RTT=45ms]",
@@ -378,11 +378,10 @@ const NodeDetailPanel = ({ node }) => {
         return [
           "[SYSTEM] Initializing ZuluServer Proxmox VM v2.4...",
           "[SYSTEM] Virtual Disk: mounting /dev/sda1 (local-lvm)... OK",
-          "[SYSTEM] CPU: 2-vCPU hardware thread mapping... OK",
-          "[DRIVERS] Intel QuickSync GPU passthrough... ACTIVE",
+          "[SYSTEM] CPU: 4-vCPU x86-64-v3 (AVX2) mapping... OK",
           "[SERVICES] Verifying Plex Media Server host binary:",
           "   ▸ plexmediaserver.service - running [ OK ]",
-          "   ▸ HW transcode acceleration - enabled [ OK ]",
+          "   ▸ transcoding: CPU only, Direct Play preferred [ INFO ]",
           "[MONITOR] Node stats pushed to Prometheus/Grafana daemon.",
           "zuluserver:~# _"
         ];
@@ -410,17 +409,6 @@ const NodeDetailPanel = ({ node }) => {
           "[NET] virtio bridge — guest-to-guest, no physical NIC in path",
           "omv-nas:~# _"
         ];
-      case 'monitor':
-        return [
-          "[SYSTEM] Initializing out-of-band Monitor Node...",
-          "[SYSTEM] Low-power ARM watchdog — isolated from the data core.",
-          "[PROBE] Blackbox exporter synthetic checks:",
-          "   ▸ Edge ingress reachability............... [ 200 OK ]",
-          "   ▸ Hypervisor API endpoint................. [ 200 OK ]",
-          "   ▸ DNS resolution (primary + secondary).... [ 200 OK ]",
-          "[ALERT] Relay armed. Escalation path verified end-to-end.",
-          "monitor-node:~# _"
-        ];
       case 'hybridlab':
         // Deliberately not a boot sequence: this environment is spun up on demand
         // and is normally off. Showing a live-looking console would contradict the
@@ -445,8 +433,7 @@ const NodeDetailPanel = ({ node }) => {
           "[VEEAM] Backup & Replication service....... [ RUNNING ]",
           "[VEEAM] Protected workloads: 7 active jobs",
           "[VEEAM] Last successful restore point verified... OK",
-          "[GPU] NVENC encode sessions available: 2/2",
-          "[GPU] Distributed transcode worker registered... READY",
+          "[GPU] RTX 3070 · local LLM inference... READY",
           "knightbox:~# _"
         ];
       default:
@@ -460,7 +447,6 @@ const NodeDetailPanel = ({ node }) => {
     zulu: 'zuluserver',
     ha: 'dietpi-cluster',
     nas: 'omv-nas',
-    monitor: 'monitor-node',
     knightbox: 'knightbox',
     hybridlab: 'hybrid-lab',
   };

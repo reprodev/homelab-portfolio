@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import Card from './Card';
 import Badge from './Badge';
 import RationaleSection from './RationaleSection';
+import Reveal from './Reveal';
 import { ShieldCheck, CloudLightning, Database, AlertOctagon, CheckCircle2, Play, RefreshCw } from 'lucide-react';
 import { WindowsLogo, DropboxLogo } from './BrandLogos';
 import { triggerDr, useSimEvent, SIM_EVENTS } from '../lib/simBus';
+import { LAST_REAL_DRILL, PBS_NOTE } from '../data/dr';
 
 const VeeamLogo = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -414,6 +416,48 @@ const DRPipeline = () => {
         </div>
       </Card>
 
+      {/* V6.1 — measured evidence, kept visibly separate from the simulation above
+          (its RTO/GB figures are scripted). Numbers come from src/data/dr.js. */}
+      <Reveal className="mt-8">
+        <div className="p-5 md:p-6 rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.04] grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-5 items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-label font-mono font-black uppercase tracking-widest text-emerald-300">
+                Measured · not simulated
+              </span>
+              <span className="text-label font-mono uppercase tracking-widest text-slate-400">
+                Last real drill · {LAST_REAL_DRILL.date}
+              </span>
+            </div>
+            <h5 className="font-black text-lg text-white italic uppercase tracking-tight leading-tight mb-2">
+              {LAST_REAL_DRILL.tool} restore drill
+            </h5>
+            <p className="text-meta text-slate-300 leading-relaxed m-0">
+              {LAST_REAL_DRILL.scope}. {PBS_NOTE}.
+            </p>
+            <ol className="mt-3 flex flex-wrap gap-1.5 list-none p-0 m-0">
+              {LAST_REAL_DRILL.steps.map((step, i) => (
+                <li key={step} className="px-2 py-1 rounded-lg border border-white/10 bg-black/20 text-tag font-mono text-slate-300">
+                  <span className="text-emerald-400 font-black mr-1">{i + 1}</span>{step}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <dl className="grid grid-cols-3 gap-3 m-0 font-mono">
+            {[
+              ['Restore', LAST_REAL_DRILL.restore],
+              ['Throughput', LAST_REAL_DRILL.throughput],
+              ['End to end', LAST_REAL_DRILL.endToEnd],
+            ].map(([label, value]) => (
+              <div key={label} className="p-3 rounded-2xl border border-white/10 bg-black/30 text-center">
+                <dt className="text-label uppercase tracking-widest text-slate-400 mb-1">{label}</dt>
+                <dd className="m-0 text-copy font-black italic text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Reveal>
+
       <RationaleSection title="Rationale: Data Durability & The 3-2-1 Rule" color="emerald" icon={ShieldCheck}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           <div>
@@ -431,7 +475,7 @@ const DRPipeline = () => {
             <ul className="text-slate-400 text-xs space-y-3 list-none p-0">
               <li className="flex items-start gap-3">
                 <span className="text-emerald-500 font-bold">◃</span>
-                <span><strong>Primary Capture:</strong> Veeam VBR performs block-level incremental backups of the Proxmox VMs.</span>
+                <span><strong>Primary Capture:</strong> Veeam VBR performs block-level incremental backups of the Proxmox VMs, with Proxmox Backup Server as a hypervisor-native second tier.</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-emerald-500 font-bold">◃</span>

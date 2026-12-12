@@ -22,7 +22,7 @@ import { useSimEvent, SIM_EVENTS, usePrefersReducedMotion } from '../lib/simBus'
 const PIPELINE_STAGES = [
   { id: 'git', label: 'Git Push', sub: 'homelab-infra', x: 35 },
   { id: 'ci', label: 'CI Validate', sub: 'gitleaks · checkov · trivy', x: 117 },
-  { id: 'packer', label: 'Packer Image', sub: 'build pending', x: 199 },
+  { id: 'packer', label: 'Packer Image', sub: 'build parked', x: 199 },
   { id: 'terraform', label: 'Terraform', sub: 'plan · apply', x: 281 },
   { id: 'ansible', label: 'Ansible', sub: 'converge', x: 363 },
 ];
@@ -127,7 +127,11 @@ const COVERAGE = [
   // in V5.4 but the chip was missed. Declared ≠ running — see fleet.js.
   { label: 'Proxmox host', via: 'Ansible' },
   { label: 'pibuster4', via: 'Ansible' },
-  { label: 'Workloads', via: 'GitOps' },
+  // V6.1: Kasm was provisioned with the bpg/proxmox provider (Oct 2026), and the
+  // k3s cluster's apps are reconciled by ArgoCD App-of-Apps from Git.
+  { label: 'Kasm VDI', via: 'Terraform' },
+  { label: 'Docker workloads', via: 'GitOps' },
+  { label: 'k3s apps (ArgoCD)', via: 'GitOps' },
 ];
 
 // Chip styling per mechanism — whole class strings so Tailwind's scanner sees them.
@@ -211,14 +215,14 @@ const AutomationLayer = () => (
           <div className="flex flex-col gap-4">
             <p className="text-xs text-slate-400 italic leading-relaxed">
               <strong>Packer</strong> templates for Ubuntu 24.04 and Windows Server 2025 are written and
-              validated in CI; the first image build is still pending. Until it runs, the plan's{' '}
+              validated in CI, but the first image build is parked (Oct 2026). Until it runs, the plan's{' '}
               <span className="font-mono text-slate-300">clone</span> block provisions from the existing
               cloud-init golden template (VMID 9001).
             </p>
             <div className="flex flex-wrap gap-2">
               <Badge color="muted">HCL Written</Badge>
               <Badge color="muted">CI Validated</Badge>
-              <Badge color="muted">Build Pending</Badge>
+              <Badge color="muted">Build Parked</Badge>
             </div>
           </div>
         </Card>
@@ -281,7 +285,7 @@ const AutomationLayer = () => (
           <p className="text-slate-400 text-xs font-medium leading-relaxed italic border-l-2 border-white/5 pl-4 ml-1">
             Treating infrastructure as "cattle, not pets" is central to this design. Core nodes are
             provisioned via <strong>Terraform</strong> from a cloud-init golden template (a{' '}
-            <strong>Packer</strong> pipeline to bake it is written, first build pending) and
+            <strong>Packer</strong> pipeline to bake it is written, first build parked) and
             configured via <strong>Ansible</strong>. This ensures the environment is reproducible and
             version-controlled — a destroyed VM is a five-minute rebuild, not a weekend.
           </p>

@@ -178,7 +178,7 @@ const Hero = () => {
         </div>
  
         <motion.div variants={item} className="mt-8 flex flex-wrap gap-2.5">
-          {["Linux Ecosystem", "Terraform Core", "Golden Images (Packer)", "Kubernetes (K3s)", "Ansible Automation", "Proxmox Bare-metal", "Zero Trust Edge"].map((skill) => (
+          {["Linux Ecosystem", "Terraform Core", "Cloud-Init Templates", "Kubernetes (K3s)", "Ansible Automation", "Proxmox Bare-metal", "Zero Trust Edge"].map((skill) => (
             <span 
               key={skill} 
               onMouseEnter={() => playSound('click')}

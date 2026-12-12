@@ -54,13 +54,10 @@ const NODES = {
   vm2:    { pos: [-1.1, -3.4, 0],label: 'Docker Pool',     sub: 'Microservices',     tier: 'work', color: C.emerald },
   vm3:    { pos: [1.1, -3.4, 0], label: 'OMV NAS',         sub: 'Storage',           tier: 'work', color: C.emerald },
   vm4:    { pos: [3.4, -3, 0],   label: 'Veeam Repo',      sub: 'Knightbox • DR',    tier: 'dr',   color: C.emerald },
-  // Deliberately edge-less: the out-of-band monitor sits outside the dependency
-  // chain so it survives anything below it failing. The visual detachment is the
-  // point — same honesty device as the unmanaged pibuster4 node in TerraformSim.
-  // Kept inside the |x| <= 3.4 envelope every other node respects: at x=-5.2 the
-  // node and its nowrap <Html> label clipped the container's left edge on narrow
-  // desktop widths, and the idle rotation swung it furthest of all.
-  mon:    { pos: [-3.4, 1.9, 0],  label: 'Monitor Node',   sub: 'Out-of-Band',       tier: 'edge', color: C.azure },
+  // V6.1: the detached out-of-band Monitor Node (a Pi Zero 2 W) was retired on
+  // 2026-10-24 and removed from the scene — depicting it live broke the honesty
+  // rule (Decision Record 2026-11-06). Keep new nodes inside the |x| <= 3.4
+  // envelope: wider, and the nowrap <Html> label clips on narrow desktops.
 };
 
 // Directed edges [from, to]
@@ -88,7 +85,6 @@ const NODE_DETAILS = {
   tunA: 'Raspberry Pi 4 · cloudflared primary tunnel',
   tunB: 'DietPi node · cloudflared failover tunnel',
   core: 'Bare-metal hypervisor · VM + LXC fleet',
-  mon:  'Independent watchdog · uptime probes + alert relay, off the critical path',
   vm1:  fromFleet('zulu', 'Ubuntu VM · Docker + Plex host'),
   vm2:  'Self-hosted Docker microservices pool',
   vm3:  fromFleet('nas', 'OpenMediaVault · passthrough + external storage'),
@@ -320,14 +316,6 @@ function TopologyFallback({ mode }) {
           </div>
         ))}
       </div>
-      {/* Content parity with the 3D scene's detached monitor node — shown apart
-          from the chain above rather than beneath an arrow, for the same reason. */}
-      <div className="pt-2 border-t border-white/5 w-48 flex justify-center">
-        <div className={`${tierBox} border-azure/20 text-azure-light bg-azure/5 w-40 mt-4`}>
-          <div className="text-meta-lg font-black italic text-white">Monitor Node</div>
-          <div className="text-label uppercase tracking-widest opacity-70">Out-of-Band</div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -358,7 +346,7 @@ export default function Topology3D() {
   const statusLabel =
     mode === 'ddos' ? 'EDGE UNDER ATTACK' :
     mode === 'dr' ? 'FAILOVER IN PROGRESS' :
-    mode === 'transcode' ? 'GPU TRANSCODE ACTIVE' :
+    mode === 'transcode' ? 'CPU TRANSCODE · SATURATED' :
     mode === 'terraform' ? 'IaC APPLY IN PROGRESS' : 'ALL SYSTEMS NOMINAL';
   const statusColor =
     mode === 'ddos' ? 'text-red-400' : mode === 'dr' ? 'text-amber-400' : mode === 'transcode' ? 'text-amber-400' : mode === 'terraform' ? 'text-violet-400' : 'text-emerald-400';

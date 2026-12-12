@@ -72,14 +72,35 @@ export const ALERT_PATH = [
 ];
 
 /*
-  The design decision worth stating out loud: the primary Uptime Kuma and the
-  Telegram alert relay run on a separate low-power node, not on the server they
-  watch — so the thing that alerts survives the thing that fails.
+  The design decision worth stating out loud: a second Uptime Kuma instance runs
+  on the bare-metal Pi 4 control head, not on the hypervisor it watches — so the
+  thing that alerts survives the thing that fails.
+
+  V6.1 (2026-11): this used to name a dedicated Pi Zero "Monitor Node". That node
+  was retired 2026-10-24 and its Blackbox probes consolidated onto the data core;
+  the copy now describes where the independent monitor actually runs.
 */
 export const OUT_OF_BAND_NOTE = {
   title: 'Out-of-Band by Design',
   body:
-    'The primary uptime monitor and alert relay run on an independent low-power node, ' +
-    'not on the server they watch. When the data core goes down, the thing that tells ' +
+    'A second uptime monitor runs on the bare-metal Pi 4 control head, not on the ' +
+    'hypervisor it watches. When the Proxmox host goes down, the thing that tells ' +
     'me it went down is still up.',
+};
+
+/*
+  V6.1 — a self-built tool, described but not linked: its repo is private. Every
+  claim below is verified against the tool's own README / CHANGELOG (2026-11):
+  13 guards, 6/6 mutants caught, AST guard against any action-performing code.
+  DELIBERATELY OMITTED: host, port, URL — it is LAN-only by design.
+*/
+export const WALLPANEL_NOTE = {
+  title: 'Self-Built Wallpanel',
+  tag: 'Private build',
+  body:
+    'A read-only status panel for the living-room wall. Its rules are about honesty: a ' +
+    'value it could not measure draws "—", never a reassuring 0; a feed that freezes ' +
+    'greys the whole panel out under a STALE badge; and nothing on it can perform an ' +
+    'action — enforced by a code check, not convention.',
+  proof: '13 guards · each one proven able to fail by a planted bug (6/6 caught)',
 };

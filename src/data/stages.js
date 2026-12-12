@@ -21,8 +21,9 @@ import { HOST_VITALS, FLEET } from './fleet';
 import { STORAGE } from './storage';
 import { SECURITY_HEADLINE } from './security';
 import { OBSERVABILITY_GROUPS } from './observability';
+import { LAST_REAL_DRILL } from './dr';
 
-const [vmCount, lxcCount] = HOST_VITALS.guests.split(' · '); // '9 VMs', '3 LXCs'
+const [vmCount, lxcCount] = HOST_VITALS.guests.split(' · '); // '10 VMs', '2 LXCs'
 const activeDisks = STORAGE.filter((d) => !d.idle);
 const alwaysOnHosts = FLEET.filter((n) => !n.ephemeral);
 const zulu = FLEET.find((n) => n.id === 'zulu');
@@ -43,7 +44,7 @@ export const STAGES = [
       { stat: '5', label: 'Pipeline stages', sub: 'Git → CI → Packer → Terraform → Ansible' },
       { stat: '3', label: 'CI security gates', sub: 'gitleaks · checkov · trivy' },
       { stat: 'CI', label: 'Scheduled Ansible', sub: 'Nightly backups · cleanup · reboot audit' },
-      { stat: 'WIP', label: 'Packer images', sub: 'HCL written, CI validated, build pending' },
+      { stat: 'WIP', label: 'Packer images', sub: 'HCL written, CI validated, build parked' },
     ],
     ctas: [{ label: 'Run terraform plan', sim: 'terraform', target: 'layer-code' }],
   },
@@ -92,12 +93,12 @@ export const STAGES = [
     short: 'Protect',
     fullTitle: 'Disaster Recovery & Continuity',
     proves: 'Backup design, offsite copies and a restore that has actually been tested.',
-    headline: 'Veeam images plus a restore-tested offsite copy',
+    headline: `Veeam + PBS backups, and a real full-VM restore in ${LAST_REAL_DRILL.endToEnd}`,
     tiles: [
-      { stat: 'Veeam', label: 'Image-level backups', sub: 'Block-level incrementals of the Proxmox VMs' },
+      { stat: 'Veeam', label: 'Image-level backups', sub: 'Plus Proxmox Backup Server as a second tier' },
       { stat: 'Daily', label: 'Offsite copy', sub: 'To Dropbox, restore-tested' },
       { stat: 'Nightly', label: 'App-level backups', sub: 'SQLite (6 databases) + Vaultwarden, from CI' },
-      { stat: '3-2-1', label: 'Backup strategy', sub: '3 copies · 2 media · 1 offsite' },
+      { stat: LAST_REAL_DRILL.endToEndShort, label: 'Real full-VM restore', sub: `Measured PBS drill · ${LAST_REAL_DRILL.date}` },
     ],
     ctas: [{ label: 'Run a DR drill', sim: 'dr', target: 'layer-dr' }],
   },
