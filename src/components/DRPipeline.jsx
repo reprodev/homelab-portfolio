@@ -129,8 +129,7 @@ const DRPipeline = () => {
 
   return (
     <section className="mb-24">
-      <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-10 gap-2 border-b border-white/5 pb-4">
-        <h3 className="text-3xl font-extralight tracking-tight text-white m-0">Lifecycle 04: Disaster Recovery & Continuity</h3>
+      <div className="flex items-center mb-8 border-b border-white/5 pb-3">
         <span className="text-sm font-mono text-slate-400">
           Core Skills: <strong className="text-emerald-400 font-normal">Veeam VBR, Immutable Repositories, RPO/RTO Optimization</strong>
         </span>
