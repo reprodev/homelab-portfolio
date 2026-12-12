@@ -22,7 +22,8 @@ export const COLLAPSIBLE_IDS = new Set(['layer-code', 'layer-2', 'layer-1', 'lay
 
 export const scrollToId = (id, behavior = 'smooth') => {
   const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior, block: 'start' });
+  const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (el) el.scrollIntoView({ behavior: prefersReduced ? 'auto' : behavior, block: 'start' });
 };
 
 /*

@@ -356,6 +356,7 @@ const NodeRing = ({ icon, name, tag, sub, percent, color, isExpanded, onClick, e
 };
 
 const NodeDetailPanel = ({ node }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const [logs, setLogs] = useState([]);
   const [activeCommand, setActiveCommand] = useState(null); // null, 'ansible', 'gitops'
   const [activeTab, setActiveTab] = useState('terminal'); // 'terminal', 'gitops'
@@ -508,9 +509,9 @@ const NodeDetailPanel = ({ node }) => {
   // Scroll to bottom of terminal
   useEffect(() => {
     if (terminalEndRef.current) {
-      terminalEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      terminalEndRef.current.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
-  }, [logs, activeTab]);
+  }, [logs, activeTab, reducedMotion]);
 
   const triggerAnsible = () => {
     if (activeCommand) return;

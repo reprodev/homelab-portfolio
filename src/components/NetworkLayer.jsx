@@ -88,10 +88,10 @@ const NetworkLayer = () => {
     if (logsContainerRef.current) {
       logsContainerRef.current.scrollTo({
         top: logsContainerRef.current.scrollHeight,
-        behavior: 'smooth'
+        behavior: reducedMotion ? 'auto' : 'smooth'
       });
     }
-  }, [logs]);
+  }, [logs, reducedMotion]);
 
   // Button only broadcasts intent on the global bus; the listener below is the
   // single source of truth, so the tour can drive the exact same behaviour.

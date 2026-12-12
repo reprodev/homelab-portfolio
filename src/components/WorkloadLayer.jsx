@@ -330,6 +330,7 @@ const stopSiren = () => {
 
 // SRE Chaos Control Center Widget Card Component
 const SREChaosIncidentDeck = ({ ddosActive, drStep }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const [activeIncident, setActiveIncident] = useState(null); // null | vm | network | dns
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [chaosLogs, setChaosLogs] = useState(["[SYSTEM] Chaos Daemon initialized.", "[SYSTEM] Node heartbeat monitor nominal. Ready."]);
@@ -338,9 +339,9 @@ const SREChaosIncidentDeck = ({ ddosActive, drStep }) => {
 
   useEffect(() => {
     if (logEndRef.current) {
-      logEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      logEndRef.current.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
-  }, [chaosLogs]);
+  }, [chaosLogs, reducedMotion]);
 
   /*
     Invariant §3.1: timers started by a user action are tracked and cleared on
@@ -505,6 +506,7 @@ const DockerProfilerDrawer = ({ containerKey, onClose }) => {
   const [cpuLoad, setCpuLoad] = useState(1.4);
   const [ramLoad, setRamLoad] = useState(118);
   const consoleEndRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
   const restartTimerRef = useRef(null); // cleared on unmount so a mid-restart close never leaks
 
   useEffect(() => () => clearInterval(restartTimerRef.current), []);
@@ -538,9 +540,9 @@ const DockerProfilerDrawer = ({ containerKey, onClose }) => {
   // Autoscroll terminal to the bottom on new logs
   useEffect(() => {
     if (consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      consoleEndRef.current.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
-  }, [visibleLogs]);
+  }, [visibleLogs, reducedMotion]);
 
   const handleRestart = () => {
     playSound('click');

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Card from './Card';
 import Reveal from './Reveal.jsx';
+import { usePrefersReducedMotion } from '../lib/simBus';
 import {
   KNOWLEDGE, PROJECTS, FACETS, matchesFacet, facetCount, isRecent,
 } from '../data/knowledge';
@@ -143,6 +144,7 @@ const CarouselHeader = ({ title, subtitle, badgeText, badgeColor, onScroll, show
 );
 
 const KnowledgeLayer = () => {
+  const reducedMotion = usePrefersReducedMotion();
   const guidesRef = useRef(null);
   const projectsRef = useRef(null);
   const [facetId, setFacetId] = useState('all');
@@ -150,7 +152,7 @@ const KnowledgeLayer = () => {
   const scrollContainer = (ref, direction) => {
     if (ref.current) {
       const scrollAmount = direction === 'left' ? -300 : 300;
-      ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      ref.current.scrollBy({ left: scrollAmount, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 

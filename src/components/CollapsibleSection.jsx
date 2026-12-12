@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { useSimEvent, SIM_EVENTS } from '../lib/simBus';
+import { useSimEvent, SIM_EVENTS, usePrefersReducedMotion } from '../lib/simBus';
 import { playSound } from '../lib/audio';
 import StageTitle from './StageTitle.jsx';
 
@@ -18,6 +18,7 @@ const CollapsibleSection = ({
   children, id, layerId, title, num, proves, summary, compact = false, defaultExpanded = false,
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const reducedMotion = usePrefersReducedMotion();
 
   // Accordion Focus Mode: open the target layer and close all others
   useSimEvent(SIM_EVENTS.expand, ({ id: targetId }) => {
@@ -36,7 +37,7 @@ const CollapsibleSection = ({
       setTimeout(() => {
         const element = document.getElementById(id);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
         }
       }, 200);
     }
