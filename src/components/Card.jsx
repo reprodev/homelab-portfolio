@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import useIsMobile from '../hooks/useIsMobile';
 
@@ -6,15 +6,26 @@ const Card = ({ title, children, className = "", glowColor = "rgba(59, 130, 246,
   const isMobile = useIsMobile(1024);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
+  const rafRef = useRef(null);
 
   const handleMouseMove = (e) => {
     if (isMobile) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setCoords({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
+    if (rafRef.current) return;
+    const target = e.currentTarget;
+    const { clientX, clientY } = e;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = target.getBoundingClientRect();
+      setCoords({
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      });
     });
   };
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
 
   // Cleanly replace only the last numeric group (alpha) to ensure mobile glow efficiency
   const mobileGlow = glowColor.includes('rgba') 
@@ -25,7 +36,6 @@ const Card = ({ title, children, className = "", glowColor = "rgba(59, 130, 246,
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      animate={{ opacity: 1, y: 0 }}
       whileHover={!isMobile ? { 
         rotateX: 1.5, 
         rotateY: -1.5, 

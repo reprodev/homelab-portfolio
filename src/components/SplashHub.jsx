@@ -233,7 +233,17 @@ const PortalCard = ({ card, index, isMobile, hoveredId, setHoveredId, handleActi
       onMouseLeave={() => {
         if (!isMobile) setHoveredId(null);
       }}
-      className={`relative group cursor-pointer overflow-hidden rounded-[2.5rem] border border-white/10 shadow-2xl transition-all duration-500 
+      role="button"
+      tabIndex={0}
+      aria-label={`Launch ${card.title}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playSound('enter');
+          handleAction(card.url);
+        }
+      }}
+      className={`relative group cursor-pointer overflow-hidden rounded-[2.5rem] border border-white/10 shadow-2xl transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-light focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]
         ${isMobile ? 'h-[480px] w-full' : 'h-full'}
         ${card.id === 'homelab' ? 'order-first lg:order-none' : ''}
         ${card.id === 'music' ? 'order-last' : ''}
@@ -296,8 +306,6 @@ const PortalCard = ({ card, index, isMobile, hoveredId, setHoveredId, handleActi
 
          <div 
           className="flex items-center gap-3 text-white font-bold text-sm tracking-wide group-hover:gap-4 transition-all uppercase"
-          role="button"
-          aria-label={`Launch ${card.title}`}
          >
           <span className="relative">
             {card.id === 'homelab' ? 'Enter Dashboard' : card.id === 'origin' ? 'Explore Design' : 'Launch Site'}
@@ -433,7 +441,7 @@ const SplashHub = ({ onDismiss }) => {
       {/* Background Texture & Ambient Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <motion.div 
-          animate={{ 
+          animate={reducedMotion ? false : { 
             scale: [1, 1.1, 1], 
             opacity: [0.1, 0.15, 0.1],
             x: hoveredId === 'music' ? -20 : hoveredId === 'homelab' ? 20 : 0 
@@ -442,7 +450,7 @@ const SplashHub = ({ onDismiss }) => {
           className={`absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-azure/20 rounded-full ${isMobile ? 'blur-2xl' : 'blur-[140px]'}`} 
         />
         <motion.div 
-          animate={{ 
+          animate={reducedMotion ? false : { 
             scale: [1, 1.2, 1], 
             opacity: [0.05, 0.08, 0.05],
             x: hoveredId === 'kb' ? -20 : hoveredId === 'origin' ? 20 : 0
@@ -581,7 +589,7 @@ const SplashHub = ({ onDismiss }) => {
                     playSound('enter');
                     handleAction('homelab');
                   }}
-                  className="text-white/55 hover:text-white transition-colors text-meta font-mono uppercase tracking-[0.15em] flex items-center gap-4 group mb-20"
+                  className="text-white/55 hover:text-white transition-colors text-meta font-mono uppercase tracking-[0.15em] flex items-center gap-4 group mb-20 py-3 px-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-light"
                   aria-label="Skip Introduction"
                 >
                   <div className="h-px w-8 bg-white/20 group-hover:w-12 transition-all" />
@@ -613,7 +621,7 @@ const SplashHub = ({ onDismiss }) => {
             >
               <span className="text-white/55 text-tag font-mono uppercase tracking-[0.3em] font-bold">Scroll to Explore</span>
               <motion.div
-                animate={{ y: [0, 5, 0] }}
+                animate={reducedMotion ? false : { y: [0, 5, 0] }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               >
                 <ChevronDown size={14} className="text-azure-light" />
