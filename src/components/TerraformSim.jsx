@@ -238,9 +238,9 @@ const TerraformSim = () => {
 
   useEffect(() => {
     if (terminalEndRef.current) {
-      terminalEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      terminalEndRef.current.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
     }
-  }, [logs]);
+  }, [logs, reducedMotion]);
 
   const planEnabled = simState === 'idle' || simState === 'done';
   const applyEnabled = simState === 'planned';
