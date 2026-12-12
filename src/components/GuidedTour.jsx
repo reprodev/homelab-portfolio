@@ -111,13 +111,22 @@ const GuidedTour = ({ route }) => {
     return () => window.removeEventListener(TOUR_START_EVENT, onStart);
   }, [start]);
 
-  // Esc exits the tour
+  // Keyboard controls: Esc exits, ArrowRight skips step, Space toggles pause
   useEffect(() => {
     if (!active) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') finish(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        finish();
+      } else if (e.key === 'ArrowRight') {
+        advance();
+      } else if (e.key === ' ' && !['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) {
+        e.preventDefault();
+        setPaused((p) => !p);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, finish]);
+  }, [active, finish, advance]);
 
   /*
     ENTER a step: scroll, open, then fire its sim.

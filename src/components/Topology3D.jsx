@@ -7,6 +7,7 @@ import useIsMobile from '../hooks/useIsMobile';
 import useInViewPause from '../hooks/useInViewPause';
 import { playSound } from '../lib/audio';
 import { fleetById } from '../data/fleet';
+import ErrorBoundary from './ErrorBoundary.jsx';
 
 /*
   Topology3D — interactive WebGL centerpiece.
@@ -387,29 +388,31 @@ export default function Topology3D() {
       {useFlat ? (
         <TopologyFallback mode={mode} />
       ) : (
-        <Canvas
-          frameloop={inView ? 'always' : 'never'}
-          camera={{ position: [0, 0.5, 11], fov: 50 }}
-          dpr={[1, 1.75]}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
-          onPointerMissed={() => setSelectedNode(null)}
-        >
-          <Suspense fallback={null}>
-            <Scene
-              mode={mode}
-              tfApplied={tfApplied}
-              reducedMotion={reducedMotion}
-              hoveredNode={hoveredNode}
-              selectedNode={selectedNode}
-              onHover={setHoveredNode}
-              onUnhover={() => setHoveredNode(null)}
-              onSelect={(id) => {
-                playSound('ping');
-                setSelectedNode((prev) => (prev === id ? null : id));
-              }}
-            />
-          </Suspense>
-        </Canvas>
+        <ErrorBoundary fallback={<TopologyFallback mode={mode} />}>
+          <Canvas
+            frameloop={inView ? 'always' : 'never'}
+            camera={{ position: [0, 0.5, 11], fov: 50 }}
+            dpr={[1, 1.75]}
+            gl={{ antialias: true, powerPreference: 'high-performance' }}
+            onPointerMissed={() => setSelectedNode(null)}
+          >
+            <Suspense fallback={null}>
+              <Scene
+                mode={mode}
+                tfApplied={tfApplied}
+                reducedMotion={reducedMotion}
+                hoveredNode={hoveredNode}
+                selectedNode={selectedNode}
+                onHover={setHoveredNode}
+                onUnhover={() => setHoveredNode(null)}
+                onSelect={(id) => {
+                  playSound('ping');
+                  setSelectedNode((prev) => (prev === id ? null : id));
+                }}
+              />
+            </Suspense>
+          </Canvas>
+        </ErrorBoundary>
       )}
     </div>
   );

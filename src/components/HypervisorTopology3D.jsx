@@ -7,6 +7,7 @@ import useIsMobile from '../hooks/useIsMobile';
 import useInViewPause from '../hooks/useInViewPause';
 import { HardDrive, Server, Cpu, Database } from 'lucide-react';
 import { storageById } from '../data/storage';
+import ErrorBoundary from './ErrorBoundary.jsx';
 
 /*
   HypervisorTopology3D — Interactive WebGL centerpiece for the Hardware Layer.
@@ -369,21 +370,23 @@ export default function HypervisorTopology3D() {
       {useFlat ? (
         <HypervisorFallback hoveredNode={hoveredNode} setHoveredNode={setHoveredNode} />
       ) : (
-        <Canvas 
-          frameloop={inView ? 'always' : 'never'}
-          camera={{ position: [0, 0.2, 8.5], fov: 45 }} 
-          dpr={[1, 1.5]} 
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
-        >
-          <Suspense fallback={null}>
-            <HypervisorScene 
-              hoveredNode={hoveredNode} 
-              onHover={setHoveredNode} 
-              onUnhover={() => setHoveredNode(null)} 
-              reducedMotion={reducedMotion} 
-            />
-          </Suspense>
-        </Canvas>
+        <ErrorBoundary fallback={<HypervisorFallback hoveredNode={hoveredNode} setHoveredNode={setHoveredNode} />}>
+          <Canvas 
+            frameloop={inView ? 'always' : 'never'}
+            camera={{ position: [0, 0.2, 8.5], fov: 45 }} 
+            dpr={[1, 1.5]} 
+            gl={{ antialias: true, powerPreference: 'high-performance' }}
+          >
+            <Suspense fallback={null}>
+              <HypervisorScene 
+                hoveredNode={hoveredNode} 
+                onHover={setHoveredNode} 
+                onUnhover={() => setHoveredNode(null)} 
+                reducedMotion={reducedMotion} 
+              />
+            </Suspense>
+          </Canvas>
+        </ErrorBoundary>
       )}
     </div>
   );

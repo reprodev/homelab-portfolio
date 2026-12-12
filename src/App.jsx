@@ -11,6 +11,7 @@ import { lockScroll, unlockScroll } from './lib/scrollLock.js';
 import { useRoute, hasDeepLink, ROUTES } from './lib/route.js';
 import Reveal from './components/Reveal.jsx';
 import useIsMobile from './hooks/useIsMobile.js';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 const SplashHub = React.lazy(() => import('./components/SplashHub.jsx'));
 const WritingPage = React.lazy(() => import('./pages/WritingPage.jsx'));
@@ -219,15 +220,28 @@ function App() {
     <div className="min-h-screen relative selection:bg-azure/30 selection:text-white bg-[#050505] overflow-x-hidden">
       <AnimatePresence mode="wait">
         {showSplash ? (
-          <Suspense fallback={
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-              <div className="text-white/55 text-meta md:text-xs font-mono uppercase tracking-[0.6em] animate-pulse">
-                Establishing Quantum Connection...
-              </div>
+          <ErrorBoundary fallback={(
+            <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center gap-4 px-6 text-center">
+              <p className="text-slate-300 text-sm">Could not load the portal gateway.</p>
+              <button
+                type="button"
+                onClick={() => setShowSplash(false)}
+                className="px-5 py-2.5 rounded-xl bg-azure/20 border border-azure/40 text-white text-xs font-mono uppercase tracking-widest hover:bg-azure/30"
+              >
+                Enter Dashboard
+              </button>
             </div>
-          }>
-            <SplashHub key="splash-hub" onDismiss={() => setShowSplash(false)} />
-          </Suspense>
+          )}>
+            <Suspense fallback={
+              <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+                <div className="text-white/55 text-meta md:text-xs font-mono uppercase tracking-[0.6em] animate-pulse">
+                  Establishing Quantum Connection...
+                </div>
+              </div>
+            }>
+              <SplashHub key="splash-hub" onDismiss={() => setShowSplash(false)} />
+            </Suspense>
+          </ErrorBoundary>
         ) : (
           <motion.div 
             key="dashboard-content"
@@ -292,13 +306,27 @@ function App() {
                 phones keeps the footer clear of the bottom bar. */}
             <div className="relative z-10 w-full lg:pl-16 pb-24 lg:pb-0">
               {route.path === ROUTES.writing ? (
-                <Suspense fallback={<div className="min-h-screen" />}>
-                  <WritingPage />
-                </Suspense>
+                <ErrorBoundary fallback={(reset) => (
+                  <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+                    <p className="text-slate-300 text-sm">Failed to load Blog &amp; Builds.</p>
+                    <button type="button" onClick={reset} className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-widest text-white hover:bg-white/10">Retry</button>
+                  </div>
+                )}>
+                  <Suspense fallback={<div className="min-h-screen" />}>
+                    <WritingPage />
+                  </Suspense>
+                </ErrorBoundary>
               ) : route.path === ROUTES.journey ? (
-                <Suspense fallback={<div className="min-h-screen" />}>
-                  <JourneyPage />
-                </Suspense>
+                <ErrorBoundary fallback={(reset) => (
+                  <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+                    <p className="text-slate-300 text-sm">Failed to load Learning Path.</p>
+                    <button type="button" onClick={reset} className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-widest text-white hover:bg-white/10">Retry</button>
+                  </div>
+                )}>
+                  <Suspense fallback={<div className="min-h-screen" />}>
+                    <JourneyPage />
+                  </Suspense>
+                </ErrorBoundary>
               ) : (
                 <HomelabPage
                   anchor={route.anchor}
