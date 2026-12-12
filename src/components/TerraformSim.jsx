@@ -452,9 +452,13 @@ const TerraformSim = () => {
               in view, and motion is allowed */}
           {activeLeaf && inView && !reducedMotion && (
             <motion.circle
+              key={activeLeaf.id}
+              cx={235}
+              cy={120}
               r={3.5}
               fill="#8b5cf6"
               className="drop-shadow-[0_0_6px_#8b5cf6]"
+              initial={{ cx: 235, cy: 120 }}
               animate={{ cx: [235, 345], cy: [120, activeLeaf.y] }}
               transition={{ duration: 0.9, ease: 'linear', repeat: Infinity }}
             />

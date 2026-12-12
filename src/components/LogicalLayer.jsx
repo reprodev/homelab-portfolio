@@ -4,6 +4,7 @@ import Card from './Card';
 import { ChevronDown, Activity, Terminal as TerminalIcon, Server } from 'lucide-react';
 import { UbuntuLogo, DietPiLogo, OMVLogo, RaspberryPiLogo, WindowsLogo } from './BrandLogos';
 import { playSound } from '../lib/audio';
+import { usePrefersReducedMotion } from '../lib/simBus';
 import { FLEET } from '../data/fleet';
 import TerminalPanel from './TerminalPanel.jsx';
 import { lastLine } from '../lib/logs';
@@ -28,6 +29,7 @@ const KubernetesLogo = ({ className }) => (
 );
 
 const K3sAutoscalerSandbox = () => {
+  const reducedMotion = usePrefersReducedMotion();
   const [trafficActive, setTrafficActive] = useState(false);
   const [scalingStage, setScalingStage] = useState(0); // 0: idle, 1: overload, 2: scaling, 3: balanced
   const [pods, setPods] = useState([
@@ -142,7 +144,7 @@ const K3sAutoscalerSandbox = () => {
                 />
                 
                 {/* Traffic packet animations */}
-                {trafficActive && (
+                {trafficActive && !reducedMotion && (
                   <motion.circle
                     r={2.5}
                     fill={scalingStage === 1 ? '#ef4444' : scalingStage === 2 ? '#fbbf24' : '#10b981'}
