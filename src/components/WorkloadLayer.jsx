@@ -18,8 +18,9 @@ import { lockScroll, unlockScroll } from '../lib/scrollLock';
 import useInViewPause from '../hooks/useInViewPause';
 import TerminalPanel from './TerminalPanel.jsx';
 import { lastLine } from '../lib/logs';
-import { OBSERVABILITY_GROUPS, ALERT_PATH, OUT_OF_BAND_NOTE } from '../data/observability';
+import { OBSERVABILITY_GROUPS, ALERT_PATH, OUT_OF_BAND_NOTE, WALLPANEL_NOTE } from '../data/observability';
 import { EDGE_SECURITY, SECURITY_HEADLINE, SECURITY_ROADMAP } from '../data/security';
+import { K3S_CLUSTER } from '../data/fleet';
 
 // High-fidelity Docker daemon container telemetry profiles
 const CONTAINER_DATA = {
@@ -959,9 +960,14 @@ const AlertPathTrace = ({ active }) => {
 
 const WorkloadLayer = () => {
   const [isTranscoding, setIsTranscoding] = React.useState(false);
-  const [transcodeSpeed, setTranscodeSpeed] = React.useState(4.2);
-  const [gpuLoad, setGpuLoad] = React.useState(34);
+  // The transcode sim is honest about the hardware: ZuluServer has no GPU passed
+  // through, so a forced 4K HDR transcode lands on 4 vCPUs and can't keep real
+  // time. CPU pegs, speed sits below 1x and the client buffer drains — the case
+  // for encoding the library for Direct Play (V6.1 follow-up, 2026-11-13).
+  const [transcodeSpeed, setTranscodeSpeed] = React.useState(0.7);
+  const [cpuLoad, setCpuLoad] = React.useState(96);
   const [bufferLevel, setBufferLevel] = React.useState(65);
+  const [plexRef, plexInView] = useInViewPause('100px');
 
   const [ddosActive, setDdosActive] = React.useState(false);
   const [drStep, setDrStep] = React.useState(0);
@@ -970,22 +976,25 @@ const WorkloadLayer = () => {
   const [inspectContainer, setInspectContainer] = useState(null); // nextcloud | vaultwarden | ...
 
   React.useEffect(() => {
-    if (!isTranscoding) return;
+    if (!isTranscoding || !plexInView) return undefined;
     const interval = setInterval(() => {
-      setTranscodeSpeed(parseFloat((3.8 + Math.random() * 0.8).toFixed(1)));
-      setGpuLoad(Math.floor(29 + Math.random() * 11));
-      setBufferLevel(prev => {
-        const next = prev + (Math.random() > 0.5 ? 2 : -2);
-        return Math.min(Math.max(next, 55), 75);
-      });
+      setTranscodeSpeed(parseFloat((0.5 + Math.random() * 0.3).toFixed(1)));
+      setCpuLoad(Math.floor(92 + Math.random() * 9));
+      // Drains ~3/tick, then hovers just above empty: the player is buffering.
+      setBufferLevel((prev) => (prev > 11 ? prev - 3 : 8 + Math.floor(Math.random() * 4)));
     }, 800);
     return () => clearInterval(interval);
-  }, [isTranscoding]);
+  }, [isTranscoding, plexInView]);
 
   // Global simulation bus
   useSimEvent(SIM_EVENTS.ddos, ({ active }) => setDdosActive(active));
   useSimEvent(SIM_EVENTS.dr, ({ step }) => setDrStep(step));
-  useSimEvent(SIM_EVENTS.transcode, ({ active }) => setIsTranscoding(active));
+  // Refill the buffer on start (here, not in the effect, so scrolling back into
+  // view resumes the drain instead of resetting it).
+  useSimEvent(SIM_EVENTS.transcode, ({ active }) => {
+    setIsTranscoding(active);
+    if (active) setBufferLevel(65);
+  });
 
   // Disable background scrolling while the drawer is open (counter-based lock —
   // the splash gate shares body.overflow, so never assign it directly).
@@ -1061,13 +1070,13 @@ const WorkloadLayer = () => {
                 </div>
                 <div className="flex flex-col">
                   <span className="leading-tight">Performance Host Workloads</span>
-                  <span className="text-meta uppercase tracking-[0.2em] text-[#EBA000]/70 font-black mt-1">Native GPU acceleration</span>
+                  <span className="text-meta uppercase tracking-[0.2em] text-[#EBA000]/70 font-black mt-1">CPU-only · Direct Play first</span>
                 </div>
               </div>
             }
             glowColor="rgba(235, 160, 0, 0.1)"
           >
-             <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-4 bg-white/[0.02] border border-white/5 rounded-2xl group/plex">
+             <div ref={plexRef} className="flex flex-col md:flex-row items-center justify-between gap-6 p-4 bg-white/[0.02] border border-white/5 rounded-2xl group/plex">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-[#EBA000]/10 rounded-xl flex items-center justify-center border border-[#EBA000]/20 group-hover/plex:scale-110 transition-transform">
                     <PlexLogo className="w-7 h-7 text-[#EBA000]" />
@@ -1086,11 +1095,11 @@ const WorkloadLayer = () => {
                         : 'bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10'
                     }`}
                   >
-                    {isTranscoding ? '⏹ Stop HW Stream' : '▶ Simulate 4K transcode'}
+                    {isTranscoding ? '⏹ Stop transcode' : '▶ Simulate 4K transcode'}
                   </button>
                   <div className="hidden sm:flex gap-2">
-                    <Badge color="amber">IHD Graphics Passthrough</Badge>
-                    <Badge color="azure">Native Performance</Badge>
+                    <Badge color="muted">No GPU passthrough</Badge>
+                    <Badge color="azure">Direct Play first</Badge>
                   </div>
                 </div>
              </div>
@@ -1098,9 +1107,9 @@ const WorkloadLayer = () => {
              {isTranscoding && (
                 <div className="mt-4 p-4 bg-black/60 border border-amber-500/20 rounded-2xl space-y-4 relative overflow-hidden crt-screen">
                   <div className="flex justify-between items-center text-label font-mono text-amberGold border-b border-white/5 pb-2 relative z-20 crt-text">
-                    <span>INTEL QUICK SYNC VIDEO (QSV) DECODE/ENCODE PIPELINE</span>
-                    <span className="flex items-center gap-1.5 uppercase font-bold text-emerald-400">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping" /> Hardware Active
+                    <span>SOFTWARE TRANSCODE · 4 vCPU · NO GPU</span>
+                    <span className="flex items-center gap-1.5 uppercase font-bold text-red-400">
+                      <span className="w-1.5 h-1.5 bg-red-400 rounded-full animate-ping" /> {bufferLevel < 15 ? 'Buffering' : 'Falling behind'}
                     </span>
                   </div>
 
@@ -1112,38 +1121,38 @@ const WorkloadLayer = () => {
                     </div>
 
                     <div className="flex flex-col items-center justify-center p-3 bg-amber-500/5 rounded-xl border border-amber-500/20 relative group">
-                      <span className="text-amberGold font-extrabold uppercase text-micro tracking-wider mb-1 crt-text">GPU Transcoder</span>
+                      <span className="text-amberGold font-extrabold uppercase text-micro tracking-wider mb-1 crt-text">CPU Transcoder</span>
                       <span className="text-amber-400 font-black uppercase text-meta italic flex items-center gap-1">
-                        <Zap size={10} className="animate-bounce" /> QSV Engine
+                        <Zap size={10} className="animate-bounce" /> Software (AVX2)
                       </span>
-                      <span className="text-slate-400 text-label mt-0.5">Speed: {transcodeSpeed}x</span>
+                      <span className="text-slate-400 text-label mt-0.5">Speed: <span className={transcodeSpeed < 1 ? 'text-red-400 font-bold' : ''}>{transcodeSpeed}x</span></span>
                     </div>
 
                     <div className="flex flex-col items-center justify-center p-3 bg-white/5 rounded-xl border border-white/5">
                       <span className="text-slate-400 font-extrabold uppercase text-micro tracking-wider mb-1">Destination</span>
                       <span className="text-white font-black uppercase text-meta italic text-emerald-400">1080P H.264 SDR</span>
-                      <span className="text-slate-400 text-label mt-0.5">Bitrate: 8 Mbps</span>
+                      <span className="text-slate-400 text-label mt-0.5">8 Mbps · HDR tone-mapped</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-tag border-t border-white/5 pt-3 relative z-20 crt-text text-slate-300 text-left">
                     <div className="space-y-1.5">
                       <div className="flex justify-between">
-                        <span>Intel UHD Graphics 730 Load</span>
-                        <span className="text-amber-400 font-bold">{gpuLoad}%</span>
+                        <span>ZuluServer vCPU load (4 cores)</span>
+                        <span className="text-red-400 font-bold">{cpuLoad}%</span>
                       </div>
                       <div className="h-1 w-full bg-white/5 border border-white/10 rounded-full overflow-hidden">
-                        <div className="h-full bg-amber-500 rounded-full transition-all duration-700" style={{ width: `${gpuLoad}%` }} />
+                        <div className="h-full bg-red-500 rounded-full transition-all duration-700" style={{ width: `${cpuLoad}%` }} />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex justify-between">
-                        <span>Hardware Transcode Buffer Fill</span>
-                        <span className="text-emerald-400 font-bold">{bufferLevel}%</span>
+                        <span>Client buffer</span>
+                        <span className={`font-bold ${bufferLevel < 30 ? 'text-red-400' : 'text-amber-400'}`}>{bufferLevel}%</span>
                       </div>
                       <div className="h-1 w-full bg-white/5 border border-white/10 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-400 rounded-full transition-all duration-700" style={{ width: `${bufferLevel}%` }} />
+                        <div className={`h-full rounded-full transition-all duration-700 ${bufferLevel < 30 ? 'bg-red-500' : 'bg-amber-500'}`} style={{ width: `${bufferLevel}%` }} />
                       </div>
                     </div>
                   </div>
@@ -1151,7 +1160,7 @@ const WorkloadLayer = () => {
              )}
 
               <p className="text-meta-lg text-slate-400 italic mt-4 leading-relaxed px-2 text-left">
-                Runs as a native host-OS application for direct access to <strong>Intel QuickSync GPU</strong> instructions during 4K hardware transcoding, avoiding containerized driver overhead. Pragmatic rather than ideological — containerising it is a tracked roadmap item, not a settled decision.
+                Plex runs natively on ZuluServer, which has <strong>no GPU passed through</strong> — so any transcode lands on its 4 vCPUs. A forced 4K HDR transcode can&apos;t keep real time, and this sim shows what that looks like. That&apos;s why the library is encoded for <strong>Direct Play</strong>: transcoding is the fallback, not the plan.
               </p>
           </Card>
         </div>
@@ -1249,6 +1258,24 @@ const WorkloadLayer = () => {
                 </p>
               </div>
 
+              {/* V6.1 — self-built, private repo: described, never linked. */}
+              <div className="p-4 bg-emerald-500/[0.04] border border-emerald-500/20 rounded-2xl">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-meta font-black uppercase tracking-widest text-emerald-300">
+                    {WALLPANEL_NOTE.title}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded border border-dashed border-white/20 text-label font-mono uppercase tracking-wider text-slate-400">
+                    {WALLPANEL_NOTE.tag}
+                  </span>
+                </div>
+                <p className="text-meta text-slate-300 leading-relaxed m-0">
+                  {WALLPANEL_NOTE.body}
+                </p>
+                <p className="text-tag font-mono text-slate-400 mt-2 mb-0">
+                  {WALLPANEL_NOTE.proof}
+                </p>
+              </div>
+
               <div className="p-4 bg-white/[0.03] border border-white/5 rounded-2xl">
                 <div className="flex items-center gap-2 mb-3">
                   <Shield size={14} className="text-slate-400" />
@@ -1294,7 +1321,7 @@ const WorkloadLayer = () => {
                      </span>
                    ))}
                  </div>
-                 <Badge color="azure" className="w-full justify-center py-2 opacity-50">K3s Migration Phase 2</Badge>
+                 <Badge color="azure" className="w-full justify-center py-2 opacity-50">{`K3s · ${K3S_CLUSTER.migrated.length} apps on ArgoCD so far · more to migrate`}</Badge>
               </div>
             </div>
           </Card>

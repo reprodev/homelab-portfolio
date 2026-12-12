@@ -4,6 +4,8 @@ import Card from './Card';
 import Badge from './Badge';
 import { Calendar, CheckCircle2, ChevronRight, Server, Cloud, ShieldCheck, Cpu, Circle, Clock } from 'lucide-react';
 import { playSound } from '../lib/audio';
+import { K3S_CLUSTER } from '../data/fleet';
+import { LAST_REAL_DRILL } from '../data/dr';
 
 const JourneyLayer = () => {
   const [activeMonth, setActiveMonth] = useState(1);
@@ -84,24 +86,29 @@ const JourneyLayer = () => {
         },
         {
           title: "Packer Golden-Image Pipeline",
-          desc: "Baking Ubuntu 24.04 and Windows Server 2025 Proxmox templates (cloud-init + guest agent preinstalled) via Packer on a self-hosted CI runner, so Terraform clones from a versioned, reproducible image instead of a hand-built template.",
-          evidence: "packer validate gates every merge request; the real build runs on a scheduled or manually-triggered pipeline rather than on every commit — image builds are slow and deliberately not on the hot path."
+          desc: "Designed to bake Ubuntu 24.04 and Windows Server 2025 Proxmox templates (cloud-init + guest agent preinstalled) via Packer on a self-hosted CI runner, so Terraform clones from a versioned, reproducible image instead of a hand-built template.",
+          evidence: "Honest status: parked (Oct 2026). The HCL is written and packer validate gates every merge request, but no image has been built yet — VMs still clone from a cloud-init template."
+        },
+        {
+          title: "K3s GitOps Foundation (ArgoCD)",
+          desc: `Promoted the ${K3S_CLUSTER.nodes}-node K3s cluster from rebuildable sandbox to a real workload target in ${K3S_CLUSTER.since}: ${K3S_CLUSTER.gitops} reconciles it from Git, on ${K3S_CLUSTER.stack.join(', ')}.`,
+          evidence: `Migrated so far: ${K3S_CLUSTER.migrated.join(', ')} (${K3S_CLUSTER.pods} pods). Most containers still run on the Docker data core.`
+        },
+        {
+          title: "Proven Full-VM Restore (Proxmox Backup Server)",
+          desc: `Closed a gap found in a hypervisor-failure tabletop — "no full-VM restore has ever been proven" — with a live drill in ${LAST_REAL_DRILL.date}: ${LAST_REAL_DRILL.scope.charAt(0).toLowerCase()}${LAST_REAL_DRILL.scope.slice(1)}.`,
+          evidence: `Restored in ${LAST_REAL_DRILL.restore} at ${LAST_REAL_DRILL.throughput}; ${LAST_REAL_DRILL.endToEnd} end-to-end including boot and guest-agent verification, then the scratch VM was destroyed.`
         }
       ]
     },
     {
       month: 4,
-      title: "Future Roadmap: Orchestration & Cloud Migration",
-      subtitle: "K3s GitOps foundation, offsite S3 / Glacier replication & cloud burst compute",
+      title: "Future Roadmap: Cloud Migration",
+      subtitle: "Offsite S3 / Glacier replication, hybrid DNS & cloud burst compute",
       status: "PLANNED",
       color: "purple",
       icon: Cpu,
       achievements: [
-        {
-          title: "K3s GitOps Foundation (ArgoCD)",
-          desc: "Promoting the K3s cluster from rebuildable sandbox to a real workload target: ArgoCD App-of-Apps managing state from Git, plus MetalLB, NGINX Ingress and cert-manager underneath it.",
-          evidence: "Honest status: the cluster provisions from Terraform and tears down cleanly, but no production workload has moved onto it yet. This track has not started."
-        },
         {
           title: "Veeam S3 & Glacier Deep Archive Target",
           desc: "Moving the daily offsite backup copy from Dropbox directly to encrypted AWS S3 buckets. Bootstrapping bucket lifecycle rules to auto-transition historic backups to Glacier Deep Archive, securing 99.999999999% durability at less than $0.00099/GB.",

@@ -143,7 +143,7 @@ export const PROJECTS = [
   {
     id: 'cvedeck',
     title: 'CveDeck',
-    desc: 'Agentless CVE scanning for Linux fleets over SSH — nothing installed on the hosts. Findings are ranked by what is actually being exploited (CISA KEV → FIRST EPSS → CVSS), not just by severity score.',
+    desc: 'Agentless CVE scanning for Linux fleets over SSH — nothing installed on the hosts. Findings are ranked by what is actually being exploited (CISA KEV → FIRST EPSS → CVSS), not just by severity score. Shipped steadily since launch (v0.16, Nov 2026): kernel CVE checks across the major distros, scheduled daily rescans and a filterable scan history.',
     iconKey: 'shield',
     link: 'https://cvedeck.com',
     tags: ['Security', 'Python', 'React', 'AGPL-3.0'],

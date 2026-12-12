@@ -50,7 +50,7 @@ export const TOUR_STEPS = [
   {
     sectionId: 'layer-4',
     title: 'Lifecycle 03 — Run: Workloads',
-    caption: 'Containerised services plus native Plex 4K HW transcode on Intel QuickSync.',
+    caption: 'Containerised services, plus a 4K Plex transcode on CPU alone — the reason the library is built for Direct Play.',
     durationMs: 7500,
     onEnter: () => triggerTranscode(true),
     onExit: () => triggerTranscode(false),

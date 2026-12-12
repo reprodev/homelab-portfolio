@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, useSpring, useTransform } from 'framer-motion';
+import { FLEET } from '../data/fleet';
 
 /*
   CockpitHUD — the four live status tiles under the hero. Moved out of App.jsx in
@@ -7,13 +8,17 @@ import { motion, useSpring, useTransform } from 'framer-motion';
   sim listeners must outlive any page), this is presentation only.
 */
 
+// Derived, not hardcoded: "6/6" outlived the Monitor Node's retirement (V6.1).
+// Same always-on filter as the Run stage's "Fleet hosts" tile in stages.js.
+const HOSTS = FLEET.filter((n) => !n.ephemeral).length;
+
 // Cockpit labels for the canonical simBus DR step vocabulary (0 idle → 4 restored).
 const DR_STEP_LABELS = [
-  '6/6 HOSTS ONLINE',
+  `${HOSTS}/${HOSTS} HOSTS ONLINE`,
   'OUTAGE DETECTED (STEP 1/4)',
   'RECONCILING (STEP 2/4)',
   'VERIFYING (STEP 3/4)',
-  '6/6 HOSTS RESTORED',
+  `${HOSTS}/${HOSTS} HOSTS RESTORED`,
 ];
 
 // Cockpit stat that springs toward each new telemetry value instead of

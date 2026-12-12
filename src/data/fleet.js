@@ -32,6 +32,7 @@ const OMV_DISK = '16GB OS · 6TB Passthrough · 10TB USB3';
 
 /*
   Proxmox host vitals — verified against the host 2026-08-15 (lsblk + dmidecode).
+  Guest count re-measured 2026-10-31 (10 running VMs; LXCs: Jellyfin + PBS).
   Intel i5-8400: 6 cores / 6 threads (no hyperthreading, so cores == threads).
   RAM: 4 × 16GB Crucial Ballistix Sport LT DDR4-2666, dual-channel.
 */
@@ -42,7 +43,7 @@ export const HOST_VITALS = {
   ram: '64 GB DDR4-2666',
   controller: 'VirtIO SCSI',
   platform: 'Proxmox VE 9.1',
-  guests: '9 VMs · 3 LXCs',
+  guests: '10 VMs · 2 LXCs',
 };
 
 // ---------------------------------------------------------------------------
@@ -79,11 +80,14 @@ export const FLEET = [
     color: 'amber',
     details: {
       os: 'Ubuntu Server (HWE)',
-      cpu: 'Proxmox VM (6 vCPU)',
+      // 4 vCPU per `qm config` (sockets 1 × cores 4), measured 2026-10-23. An Aug
+      // blog draft said 6 and was copied here as fact. No GPU is passed through,
+      // so Plex transcodes on CPU only; Tdarr was decommissioned Sept 2026.
+      cpu: 'Proxmox VM (4 vCPU)',
       ram: '16.8GB Allocated',
       disk: '180GB boot · NFS-bound state',
       net: 'virtio bridge (internal)',
-      services: ['~50 GitOps Containers', 'Plex (bare-metal)', 'Prometheus / Grafana', 'Tdarr Server'],
+      services: ['~50 GitOps Containers', 'Plex (native · CPU transcode)', 'Prometheus / Grafana'],
       guideUrl: 'https://reprodev.com/tag/install-guides/',
     },
   },
@@ -124,23 +128,9 @@ export const FLEET = [
     },
   },
   // --- V5.3 additions -------------------------------------------------------
-  {
-    id: 'monitor',
-    iconKey: 'raspberrypi',
-    name: 'Monitor Node',
-    tag: 'Out-of-band',
-    sub: 'Independent Watchdog',
-    percent: 15,
-    color: 'azure',
-    details: {
-      os: 'DietPi / Debian 13 (Trixie)',
-      cpu: '4-Core Cortex-A53 @ 1.0GHz',
-      ram: '512MB LPDDR2',
-      disk: '32GB microSD',
-      net: 'WiFi (Independent path)',
-      services: ['Uptime Kuma (Primary)', 'Telegram Alerter', 'Blackbox Probes', 'Node Exporter'],
-    },
-  },
+  // The out-of-band Monitor Node (a Pi Zero 2 W) was retired 2026-10-24 and is
+  // no longer depicted (Decision Record 2026-11-06). Its probes moved to the data
+  // core; the second Uptime Kuma instance runs on pibuster4, off the hypervisor.
   /*
     Not part of the always-on fleet. This is the AZ-802 study environment — a
     Windows Server / Azure hybrid lab that is spun up on demand and shut down
@@ -181,7 +171,7 @@ export const FLEET = [
       ram: '64GB DDR5-5600',
       disk: '1TB NVMe + 3TB Veeam Repo',
       net: '2.5GbE (Physical)',
-      services: ['Veeam B&R Hub (7 jobs)', 'RTX 3070 · NVENC Worker', 'Local LLM Inference'],
+      services: ['Veeam B&R Hub (7 jobs)', 'Local LLM Inference (RTX 3070)'],
     },
   },
 ];
@@ -193,7 +183,8 @@ export const FLEET = [
 // ---------------------------------------------------------------------------
 /*
   These are the guests that are ACTUALLY RUNNING (verified on the hypervisor
-  2026-08-15: 9 VMs + 3 LXCs). Do not add a guest here because a Terraform config
+  2026-08-15, re-measured 2026-10-31: 10 VMs + 2 LXCs; sql-triage-lab is shut
+  down between uses, hence "Ephemeral"). Do not add a guest here because a Terraform config
   exists for it — an earlier V5.3 draft listed a Semaphore LXC and an OPNsense
   gateway on that basis and both were wrong: the OPNsense environment is named
   `opnsense-sandbox` and neither is deployed. Declared ≠ running.
@@ -205,14 +196,31 @@ export const VIRTUAL_NODES = [
   { name: 'ha02 (Vault)', sub: `${DIETPI_DISK} • DietPi`, color: 'emerald', iconKey: 'dietpi' },
   { name: 'ha03 (Guac)', sub: `${DIETPI_DISK} • DietPi`, color: 'emerald', iconKey: 'dietpi' },
   { name: 'DietReproPi', sub: `${DIETPI_DISK} • DietPi`, color: 'emerald', iconKey: 'dietpi' },
-  // K3s runs, but only as a rebuildable sandbox — no production workload has
-  // moved onto it. Labelled so nobody reads it as a production cluster.
-  { name: 'k3s-server', sub: 'Sandbox cluster • control', color: 'azure' },
-  { name: 'k3s-agent', sub: 'Sandbox cluster • worker', color: 'azure' },
+  // V6.1: K3s is no longer a sandbox — ArgoCD App-of-Apps manages it from Git
+  // and real workloads (Homepage, Glance, Headlamp…) moved onto it in Oct 2026.
+  { name: 'k3s-server', sub: 'GitOps cluster • control (ArgoCD)', color: 'azure' },
+  { name: 'k3s-agent', sub: 'GitOps cluster • worker', color: 'azure' },
+  { name: 'Inference VM', sub: 'GPU passthrough • local LLMs', color: 'amber' },
+  { name: 'Kasm VDI', sub: 'Isolated browser workspaces', managed: 'Terraform', color: 'azure' },
   { name: 'sql-triage-lab', sub: 'Ephemeral test bench', color: 'amber' },
-  { name: 'LXC Pool', sub: 'jellyfin · cockpit · it-tools', color: 'emerald' },
-  { name: 'Templates', sub: 'Cloud-Init Golden Images', color: 'amber' },
+  { name: 'LXC Pool', sub: 'jellyfin · proxmox backup server', color: 'emerald' },
+  { name: 'Templates', sub: 'Cloud-Init clone templates', color: 'amber' },
 ];
+
+// ---------------------------------------------------------------------------
+// K3s cluster (V6.1) — promoted from sandbox in Oct 2026. Verified against the
+// lab's ADR-100 and the k3s-server changelog (2026-11-05: both nodes Ready,
+// 36+ pods). The ingress is Traefik (k3s's bundled one) — NOT NGINX, and there is
+// no cert-manager; an earlier Journey entry claimed both.
+// ---------------------------------------------------------------------------
+export const K3S_CLUSTER = {
+  nodes: 2,
+  since: 'Oct 2026',
+  gitops: 'ArgoCD App-of-Apps',
+  stack: ['MetalLB (L2)', 'Traefik ingress', 'NFS dynamic volumes from the NAS'],
+  migrated: ['Homepage', 'Glance', 'Headlamp', 'Restore Dashboard', 'Code-Server', 'IT-Tools'],
+  pods: '36+',
+};
 
 // ---------------------------------------------------------------------------
 // Lookup used by the 3D scenes so their inspector copy can't drift from FLEET.
