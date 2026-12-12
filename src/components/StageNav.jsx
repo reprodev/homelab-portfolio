@@ -5,6 +5,7 @@ import { STAGES, stageForSection } from '../data/stages';
 import { ROUTES, navigate } from '../lib/route';
 import { goToSection } from '../lib/sectionNav';
 import { playSound } from '../lib/audio';
+import { usePrefersReducedMotion } from '../lib/simBus';
 import useIsMobile from '../hooks/useIsMobile';
 
 /*
@@ -68,12 +69,20 @@ const useActiveStage = (enabled) => {
 
 const StageNav = ({ route }) => {
   const isMobile = useIsMobile(1024);
+  const reducedMotion = usePrefersReducedMotion();
   const onHome = route.path === ROUTES.home;
   const active = useActiveStage(onHome);
   const [moreOpen, setMoreOpen] = useState(false);
   const activeIndex = STAGES.findIndex((s) => s.id === active);
 
   useEffect(() => { setMoreOpen(false); }, [route.path, isMobile]);
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onKeyDown = (e) => { if (e.key === 'Escape') setMoreOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [moreOpen]);
 
   const goStage = (stage) => {
     playSound('click');
@@ -88,7 +97,7 @@ const StageNav = ({ route }) => {
   const goTop = () => {
     playSound('click');
     setMoreOpen(false);
-    if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (onHome) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     else navigate(ROUTES.home);
   };
 
@@ -99,6 +108,7 @@ const StageNav = ({ route }) => {
         <AnimatePresence>
           {moreOpen && (
             <motion.div
+              id="stage-more-menu"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
@@ -150,6 +160,7 @@ const StageNav = ({ route }) => {
               type="button"
               onClick={() => { playSound('click'); setMoreOpen((o) => !o); }}
               aria-expanded={moreOpen}
+              aria-controls={moreOpen ? 'stage-more-menu' : undefined}
               className={`min-h-[60px] flex flex-col items-center justify-center gap-0.5 ${moreOpen || pageActive ? 'text-white' : 'text-slate-400'}`}
             >
               <MoreHorizontal size={16} className={pageActive ? 'text-amberGold' : ''} />
@@ -170,7 +181,7 @@ const StageNav = ({ route }) => {
       onClick={onClick}
       aria-label={label}
       aria-current={isActive ? 'true' : undefined}
-      className={`group relative flex items-center justify-center w-12 h-12 rounded-xl border transition-all active:scale-95 ${
+      className={`group relative flex items-center justify-center w-12 h-12 rounded-xl border transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-light ${
         isActive
           ? accent === 'amber'
             ? 'bg-amberGold/15 border-amberGold/50 text-amberGold'
