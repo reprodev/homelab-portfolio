@@ -5,8 +5,6 @@ import GuidedTour from './components/GuidedTour.jsx';
 import StageNav from './components/StageNav.jsx';
 import CockpitHUD from './components/CockpitHUD.jsx';
 import HomelabPage from './pages/HomelabPage.jsx';
-import WritingPage from './pages/WritingPage.jsx';
-import JourneyPage from './pages/JourneyPage.jsx';
 import { LayoutGrid } from 'lucide-react';
 import { useSimEvent, SIM_EVENTS, resetSims } from './lib/simBus.js';
 import { lockScroll, unlockScroll } from './lib/scrollLock.js';
@@ -15,6 +13,8 @@ import Reveal from './components/Reveal.jsx';
 import useIsMobile from './hooks/useIsMobile.js';
 
 const SplashHub = React.lazy(() => import('./components/SplashHub.jsx'));
+const WritingPage = React.lazy(() => import('./pages/WritingPage.jsx'));
+const JourneyPage = React.lazy(() => import('./pages/JourneyPage.jsx'));
 /*
   App — the persistent SHELL (V6). Pages swap underneath it; everything here must
   survive a route change: the ambient orbs and their theme, the sim listeners and
@@ -292,9 +292,13 @@ function App() {
                 phones keeps the footer clear of the bottom bar. */}
             <div className="relative z-10 w-full lg:pl-16 pb-24 lg:pb-0">
               {route.path === ROUTES.writing ? (
-                <WritingPage />
+                <Suspense fallback={<div className="min-h-screen" />}>
+                  <WritingPage />
+                </Suspense>
               ) : route.path === ROUTES.journey ? (
-                <JourneyPage />
+                <Suspense fallback={<div className="min-h-screen" />}>
+                  <JourneyPage />
+                </Suspense>
               ) : (
                 <HomelabPage
                   anchor={route.anchor}
